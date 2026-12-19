@@ -151,27 +151,29 @@ export function RoseCanvas() {
       }
 
       const layers = [
-        { count: 5, radius: 0.17, spread: 0.19, turns: 1.15, alpha: 0.7, size: 0.0053 },
-        { count: 7, radius: 0.3, spread: 0.25, turns: 1.05, alpha: 0.78, size: 0.006 },
-        { count: 8, radius: 0.45, spread: 0.32, turns: 0.9, alpha: 0.84, size: 0.0066 },
-        { count: 9, radius: 0.6, spread: 0.4, turns: 0.74, alpha: 0.9, size: 0.0072 },
-        { count: 11, radius: 0.75, spread: 0.48, turns: 0.58, alpha: 0.96, size: 0.0078 },
+        { count: 5, radius: 0.025, spread: 0.16, alpha: 0.72, size: 0.0053 },
+        { count: 7, radius: 0.07, spread: 0.21, alpha: 0.78, size: 0.006 },
+        { count: 8, radius: 0.13, spread: 0.27, alpha: 0.84, size: 0.0066 },
+        { count: 9, radius: 0.21, spread: 0.34, alpha: 0.9, size: 0.0072 },
+        { count: 11, radius: 0.3, spread: 0.4, alpha: 0.96, size: 0.0078 },
       ]
-      const radiusMultiplier = 0.27 + bloom * 0.88
+      const radiusMultiplier = 0.32 + bloom * 0.82
       for (let layerIndex = layers.length - 1; layerIndex >= 0; layerIndex--) {
         const layer = layers[layerIndex]
         for (let petal = 0; petal < layer.count; petal++) {
           const phase = petal / layer.count * Math.PI * 2 + layerIndex * 0.38
-          const startRadius = layer.radius * (0.82 + bloom * 0.18)
-          const endRadius = (layer.radius + layer.spread * (0.45 + bloom * 0.7)) * radiusMultiplier
+          const startRadius = layer.radius * (0.62 + bloom * 0.38)
+          const endRadius = (layer.radius + layer.spread * (0.62 + bloom * 0.72)) * radiusMultiplier
           const pointAt = (t: number) => {
-            const angle = phase + t * Math.PI * 2 * layer.turns
-            const envelope = Math.sin(Math.PI * t) ** 0.7
-            const r = lerp(startRadius, endRadius, t) + Math.sin(t * Math.PI * 3 + phase) * layer.spread * 0.14 * envelope
+            const angle = phase + (t - 0.5) * (1.72 + bloom * 0.3)
+            const envelope = Math.sin(Math.PI * t) ** 0.62
+            const r = lerp(startRadius, endRadius, envelope) + Math.sin(t * Math.PI * 2 + phase) * layer.spread * 0.055 * envelope
             const x = cx + Math.cos(angle) * r * scale
             const y = cy + Math.sin(angle) * r * scale * 0.9
-            const nextAngle = angle + 0.006
-            const nextR = lerp(startRadius, endRadius, Math.min(1, t + 0.001))
+            const nextT = Math.min(1, t + 0.002)
+            const nextAngle = phase + (nextT - 0.5) * (1.72 + bloom * 0.3)
+            const nextEnvelope = Math.sin(Math.PI * nextT) ** 0.62
+            const nextR = lerp(startRadius, endRadius, nextEnvelope)
             const nx = cx + Math.cos(nextAngle) * nextR * scale
             const ny = cy + Math.sin(nextAngle) * nextR * scale * 0.9
             return { x, y, angle: Math.atan2(ny - y, nx - x) }
